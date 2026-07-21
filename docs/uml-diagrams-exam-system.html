@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دیاگرام‌های UML — سامانه آزمون آنلاین</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #08080e;
+  --surface: #101018;
+  --raised:  #18182a;
+  --border:  #252535;
+  --accent:  #00d4ff;
+  --green:   #00e5a0;
+  --amber:   #ffb347;
+  --violet:  #9b7bff;
+  --red:     #ff5f6d;
+  --rose:    #ff4fa3;
+  --txt:     #e8e8f2;
+  --muted:   #606078;
+  --dim:     #404058;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Vazirmatn',sans-serif;
+  background:var(--bg); color:var(--txt);
+  direction:rtl; line-height:1.6;
+}
+
+/* Grid BG */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(0,212,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,.025) 1px, transparent 1px);
+  background-size:44px 44px;
+  pointer-events:none; z-index:0;
+}
+
+/* Cover */
+.cover{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;padding:60px 20px;
+  position:relative; z-index:1;
+}
+.cover-glow{
+  position:absolute;width:700px;height:700px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,212,255,.07) 0%,transparent 65%);
+  pointer-events:none;
+}
+.cover-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.3);
+  color:var(--accent);padding:6px 18px;border-radius:99px;
+  font-size:.78rem;font-weight:600;margin-bottom:28px;
+  animation:pulse 3s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,212,255,.3)}50%{box-shadow:0 0 0 8px rgba(0,212,255,0)}}
+.cover h1{font-size:3.2rem;font-weight:700;line-height:1.15;margin-bottom:12px;}
+.cover h1 span{color:var(--accent);}
+.cover p{color:#9090aa;font-size:1rem;max-width:560px;margin-bottom:32px;}
+.toc{
+  display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:20px;
+}
+.toc a{
+  background:var(--raised);border:1px solid var(--border);
+  color:var(--txt);padding:8px 16px;border-radius:8px;
+  font-size:.82rem;text-decoration:none;
+  transition:all .2s ease;
+}
+.toc a:hover{border-color:var(--accent);color:var(--accent);}
+
+.stat-strip{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:32px;}
+.stat-chip{
+  background:var(--raised);border:1px solid var(--border);border-radius:12px;
+  padding:12px 18px;font-size:.7rem;color:#9090aa;
+  display:flex;flex-direction:column;align-items:center;gap:3px;min-width:96px;
+}
+.stat-chip b{font-size:1.15rem;color:var(--accent);font-weight:700;}
+
+/* Section */
+.section{
+  max-width:1060px;margin:0 auto;padding:60px 24px;
+  position:relative;z-index:1;
+}
+.section-header{
+  display:flex;align-items:center;gap:14px;
+  margin-bottom:36px;
+  padding-bottom:20px;
+  border-bottom:1px solid var(--border);
+}
+.section-num{
+  display:flex;align-items:center;justify-content:center;
+  width:40px;height:40px;border-radius:10px;
+  background:rgba(0,212,255,.12);border:1px solid rgba(0,212,255,.25);
+  color:var(--accent);font-weight:700;font-size:.9rem;flex-shrink:0;
+}
+.section-title{font-size:1.5rem;font-weight:700;}
+.section-desc{font-size:.85rem;color:#707090;margin-top:3px;}
+
+/* Diagram box */
+.diagram-box{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:32px;
+  overflow-x:auto;
+}
+
+/* ═══════════ Use Case ═══════════ */
+.uc-canvas{
+  display:grid;grid-template-columns:1fr auto 1fr;
+  gap:0; min-width:600px; align-items:start;
+}
+.uc-actors{display:flex;flex-direction:column;gap:28px;padding:20px 0;}
+.actor{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  cursor:default;
+}
+.actor-icon{
+  width:48px;height:48px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;border:2px solid;
+}
+.actor.admin  .actor-icon{background:rgba(255,95,109,.1);border-color:rgba(255,95,109,.4);color:var(--red);}
+.actor.teacher .actor-icon{background:rgba(0,212,255,.1);border-color:rgba(0,212,255,.4);color:var(--accent);}
+.actor.student .actor-icon{background:rgba(0,229,160,.1);border-color:rgba(0,229,160,.4);color:var(--green);}
+.actor-name{font-size:.75rem;color:#9090aa;font-weight:600;}
+
+.uc-system{
+  background:var(--raised);border:1px solid var(--border);
+  border-radius:12px;padding:24px;min-width:600px;max-width:680px;
+}
+.system-label{
+  text-align:center;font-size:.7rem;font-weight:700;
+  color:var(--accent);letter-spacing:.1em;text-transform:uppercase;
+  margin-bottom:20px;
+}
+.use-cases{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 10px;}
+.uc-group-label{
+  grid-column:1/-1;font-size:.66rem;font-weight:700;color:#808098;
+  text-transform:uppercase;letter-spacing:.07em;
+  margin:12px 0 2px;display:flex;align-items:center;gap:7px;
+}
+.uc-group-label:first-child{margin-top:0;}
+.uc-group-label .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.uc-item{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:8px;padding:9px 14px;
+  font-size:.78rem;text-align:center;color:var(--txt);
+  position:relative;transition:all .2s;
+}
+.uc-item:hover{border-color:var(--accent);color:var(--accent);}
+.uc-item.admin-uc   {border-right:3px solid var(--red);}
+.uc-item.teacher-uc {border-right:3px solid var(--accent);}
+.uc-item.student-uc {border-right:3px solid var(--green);}
+.uc-item.shared-uc  {border-right:3px solid var(--violet);}
+.uc-lines{width:60px;display:flex;flex-direction:column;justify-content:space-around;padding:20px 0;}
+.uc-line{height:1px;background:linear-gradient(90deg,transparent,var(--dim));}
+
+/* ═══════════ Class Diagram ═══════════ */
+.class-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));
+  gap:16px;
+}
+.class-box{
+  background:var(--raised);border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;transition:all .2s;
+}
+.class-box:hover{border-color:var(--accent);transform:translateY(-2px);}
+.class-name{
+  padding:10px 14px;font-weight:700;font-size:.85rem;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;
+}
+.class-fields{padding:10px 14px;}
+.field{
+  font-size:.72rem;padding:3px 0;
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  color:#9090b0;border-bottom:1px solid rgba(255,255,255,.04);
+}
+.field:last-child{border-bottom:none;}
+.field-vis{color:var(--accent);font-weight:700;width:10px;flex-shrink:0;}
+.field-type{color:var(--amber);font-size:.66rem;}
+.class-methods{
+  padding:10px 14px;border-top:1px solid var(--border);
+  background:rgba(0,0,0,.2);
+}
+.method{font-size:.71rem;color:var(--green);padding:2px 0;}
+
+/* Relations */
+.relations{margin-top:24px;display:flex;flex-wrap:wrap;gap:12px;}
+.relation{
+  display:flex;align-items:center;gap:8px;
+  background:var(--raised);border:1px solid var(--border);
+  border-radius:8px;padding:8px 14px;font-size:.78rem;
+}
+.rel-type{color:var(--accent);font-weight:700;font-size:.7rem;}
+.rel-arrow{color:var(--dim);}
+.note-box{
+  margin-top:20px;padding:14px 16px;background:var(--raised);
+  border:1px solid var(--border);border-radius:10px;
+  font-size:.75rem;color:#9090b0;line-height:1.9;
+}
+.note-box strong{color:var(--accent);}
+
+/* ═══════════ Sequence — quick nav pills ═══════════ */
+.flow-nav{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px;}
+.flow-nav a{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--raised);border:1px solid var(--border);
+  color:#a0a0ba;text-decoration:none;
+  padding:7px 15px;border-radius:99px;font-size:.72rem;font-weight:600;
+  transition:all .2s ease;
+}
+.flow-nav a::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--flow-color);flex-shrink:0;}
+.flow-nav a:hover{border-color:var(--flow-color);color:var(--flow-color);}
+
+/* ═══════════ Sequence — scenario blocks ═══════════ */
+.flow-block{
+  position:relative;scroll-margin-top:20px;
+  border:1px solid var(--border);border-radius:14px;
+  padding:26px 26px 22px;margin-bottom:26px;
+  background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0) 45%);
+}
+.flow-block:last-child{margin-bottom:0;}
+.flow-block::before{
+  content:'';position:absolute;top:0;right:18px;left:18px;height:3px;
+  border-radius:0 0 3px 3px;background:var(--flow-color);opacity:.9;
+}
+.flow-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px;flex-wrap:wrap;}
+.flow-num{
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  min-width:44px;height:30px;padding:0 8px;border-radius:8px;margin-top:2px;
+  background:var(--flow-tint);border:1px solid var(--flow-tint-border);
+  color:var(--flow-color);font-weight:700;font-size:.76rem;
+}
+.flow-title{flex:1;min-width:220px;}
+.flow-title h3{font-size:1.02rem;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px;}
+.flow-title .flow-icon{font-size:1.05rem;}
+.flow-title .flow-sub{color:#707090;font-weight:500;font-size:.78rem;}
+.flow-title p{font-size:.77rem;color:#7c7c98;line-height:1.75;max-width:640px;}
+
+/* Divider used when a scenario spans two points in time (e.g. appeal → review) */
+.phase-divider{
+  display:flex;align-items:center;gap:14px;margin:24px 0;
+  color:var(--flow-color);font-size:.72rem;font-weight:700;white-space:nowrap;
+}
+.phase-divider::before,.phase-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ═══════════ Sequence — tables ═══════════ */
+.seq-wrap{overflow-x:auto;padding-bottom:16px;}
+.seq-box{margin-top:4px;overflow-x:auto;}
+.seq-table{width:100%;border-collapse:collapse;min-width:700px;}
+.seq-table td{
+  padding:6px 8px;border:1px solid var(--border);
+  font-size:.75rem;text-align:center;vertical-align:middle;
+  min-width:100px;
+}
+.seq-table td.lifeline{
+  background:var(--raised);font-weight:700;color:var(--txt);
+  border-bottom:2px solid currentColor;
+}
+.seq-table td.msg-cell{color:var(--accent);}
+.seq-table tr:nth-child(even) td:not(.lifeline){background:rgba(255,255,255,.015);}
+.seq-table tbody tr:hover td:not(.lifeline){background:rgba(0,212,255,.045);}
+.arrow-right{display:inline-flex;align-items:center;gap:4px;color:var(--green);font-size:.72rem;}
+.arrow-left {display:inline-flex;align-items:center;gap:4px;color:var(--accent);font-size:.72rem;}
+.arrow-dash {color:var(--violet);}
+.loop-box{
+  background:rgba(155,123,255,.06);
+  border:1px dashed rgba(155,123,255,.3);
+  border-radius:6px;padding:8px;margin:4px 0;
+  font-size:.7rem;color:var(--violet);
+}
+.alt-box{
+  background:rgba(255,179,71,.06);
+  border:1px dashed rgba(255,179,71,.3);
+  border-radius:6px;padding:8px 10px;margin:4px 0;
+  font-size:.7rem;color:var(--amber);text-align:right;
+}
+.alt-box.deny{background:rgba(255,95,109,.06);border-color:rgba(255,95,109,.3);color:var(--red);}
+.alt-box.ok{background:rgba(0,229,160,.06);border-color:rgba(0,229,160,.3);color:var(--green);}
+
+/* ═══════════ State Diagram ═══════════ */
+.state-flow{max-width:660px;margin:0 auto;display:flex;flex-direction:column;gap:0;}
+.state-node{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 16px;border-radius:10px;font-size:.8rem;font-weight:600;
+  background:var(--bg);border:1px solid var(--border);color:var(--txt);
+  border-right:3px solid var(--dim);
+}
+.state-node .state-tag{
+  font-size:.62rem;font-weight:700;padding:3px 9px;border-radius:99px;
+  background:rgba(255,255,255,.05);color:#9090aa;margin-right:auto;white-space:nowrap;
+}
+.state-node.st-start   {border-right-color:var(--violet);}
+.state-node.st-progress{border-right-color:var(--accent);}
+.state-node.st-wait    {border-right-color:var(--amber);}
+.state-node.st-final   {border-right-color:var(--green);}
+.state-node.st-reject  {border-right-color:var(--red);}
+.state-node.st-appeal  {border-right-color:var(--rose);}
+.state-loop{
+  font-size:.7rem;color:var(--violet);text-align:center;
+  background:rgba(155,123,255,.06);border:1px dashed rgba(155,123,255,.3);
+  border-radius:8px;padding:6px 10px;margin:4px 0;
+}
+
+/* ═══════════ Activity ═══════════ */
+.activity-wrap{
+  display:grid;grid-template-columns:1fr 1fr;gap:24px;
+}
+.activity-lane{
+  background:var(--raised);border:1px solid var(--border);
+  border-radius:12px;padding:20px;
+}
+.lane-title{
+  font-size:.72rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;
+  padding:6px 12px;border-radius:6px;
+  margin-bottom:16px;text-align:center;
+}
+.lane-title.system {background:rgba(0,212,255,.1);color:var(--accent);}
+.lane-title.user   {background:rgba(0,229,160,.1);color:var(--green);}
+.flow-steps{display:flex;flex-direction:column;gap:4px;width:100%;}
+.flow-step{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 12px;background:var(--bg);
+  border:1px solid var(--border);border-radius:8px;
+  font-size:.78rem;color:var(--txt);
+}
+.flow-step-num{
+  width:22px;height:22px;border-radius:50%;
+  background:rgba(0,212,255,.12);border:1px solid rgba(0,212,255,.25);
+  color:var(--accent);font-size:.65rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.flow-arrow{
+  text-align:center;color:var(--dim);font-size:.7rem;padding:2px 0;
+}
+.decision-row{
+  display:grid;grid-template-columns:1fr auto 1fr;
+  gap:8px;align-items:start;width:100%;margin:4px 0;
+}
+.decision-mid{
+  display:flex;align-items:center;justify-content:center;
+  width:40px;height:40px;border-radius:6px;
+  background:rgba(255,179,71,.1);border:1px solid rgba(255,179,71,.3);
+  color:var(--amber);font-size:1rem;font-weight:700;flex-shrink:0;
+}
+.yes-branch{
+  background:rgba(0,229,160,.07);border:1px solid rgba(0,229,160,.25);
+  border-radius:8px;padding:6px;font-size:.7rem;color:var(--green);
+}
+.no-branch{
+  background:rgba(255,95,109,.07);border:1px solid rgba(255,95,109,.25);
+  border-radius:8px;padding:6px;font-size:.7rem;color:var(--red);
+}
+
+/* Legend */
+.legend{
+  display:flex;flex-wrap:wrap;gap:12px;margin-top:20px;
+  padding:14px;background:var(--raised);border:1px solid var(--border);
+  border-radius:10px;
+}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:.75rem;color:#9090b0;}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+
+/* Footer */
+footer{
+  text-align:center;padding:40px 20px;
+  border-top:1px solid var(--border);
+  color:#505060;font-size:.78rem;
+  position:relative;z-index:1;
+}
+footer span{color:var(--accent);}
+
+@media (max-width:720px){
+  .use-cases{grid-template-columns:1fr;}
+  .activity-wrap{grid-template-columns:1fr;}
+  .cover h1{font-size:2.2rem;}
+  .flow-block{padding:20px 16px 18px;}
+  .flow-block::before{right:12px;left:12px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ COVER ══════════════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-glow"></div>
+  <div class="cover-tag">📐 مستند مهندسی نرم‌افزار</div>
+  <h1>دیاگرام‌های <span>UML</span></h1>
+  <p>سامانه آزمون آنلاین — تحلیل و طراحی کامل سیستم، مطابق کد منبع نسخه ۲.۰.۰ (FastAPI + SQLAlchemy + Jinja2)</p>
+  <nav class="toc">
+    <a href="#usecase">۱ · Use Case</a>
+    <a href="#class">۲ · Class Diagram</a>
+    <a href="#sequence">۳ · Sequence Diagram</a>
+    <a href="#state">۴ · State Diagram</a>
+    <a href="#activity">۵ · Activity Diagram</a>
+  </nav>
+  <div class="stat-strip">
+    <div class="stat-chip"><b>۳</b> نقش کاربری</div>
+    <div class="stat-chip"><b>۶</b> کلاس دامنه</div>
+    <div class="stat-chip"><b>۳۵</b> مسیر API</div>
+    <div class="stat-chip"><b>۶</b> نمودار</div>
+  </div>
+</div>
+
+<!-- ══ 1. USE CASE ════════════════════════════════════════ -->
+<section class="section" id="usecase">
+  <div class="section-header">
+    <div class="section-num">۱</div>
+    <div>
+      <div class="section-title">Use Case Diagram</div>
+      <div class="section-desc">نمودار کاربرد — تعاملات سه بازیگر سیستم (مدیر، استاد، دانشجو) با سامانه</div>
+    </div>
+  </div>
+
+  <div class="diagram-box">
+    <div class="uc-canvas">
+      <!-- Left Actors -->
+      <div class="uc-actors">
+        <div class="actor admin">
+          <div class="actor-icon">👑</div>
+          <div class="actor-name">مدیر سیستم</div>
+        </div>
+        <div class="actor teacher" style="margin-top:60px;">
+          <div class="actor-icon">🎓</div>
+          <div class="actor-name">استاد</div>
+        </div>
+        <div class="actor student" style="margin-top:100px;">
+          <div class="actor-icon">📚</div>
+          <div class="actor-name">دانشجو</div>
+        </div>
+      </div>
+
+      <!-- System Boundary -->
+      <div style="position:relative;">
+        <div style="
+          border:1.5px dashed rgba(0,212,255,.3);
+          border-radius:20px;padding:20px 16px;
+          background:rgba(0,212,255,.02);">
+          <div class="system-label">‹‹ سامانه آزمون آنلاین ››</div>
+          <div class="use-cases">
+
+            <div class="uc-group-label"><span class="dot" style="background:var(--violet);"></span>مشترک بین همه نقش‌ها</div>
+            <div class="uc-item shared-uc">🔐 ثبت‌نام (انتخاب نقش)</div>
+            <div class="uc-item shared-uc">🔓 ورود به سامانه</div>
+            <div class="uc-item shared-uc">🚪 خروج از حساب</div>
+            <div class="uc-item shared-uc">⚙️ ویرایش پروفایل</div>
+
+            <div class="uc-group-label"><span class="dot" style="background:var(--red);"></span>مدیر سیستم</div>
+            <div class="uc-item admin-uc">🔧 مدیریت کاربران</div>
+            <div class="uc-item admin-uc">✅ تایید حساب استاد</div>
+            <div class="uc-item admin-uc">🔄 تغییر نقش کاربر</div>
+            <div class="uc-item admin-uc">✏️ ویرایش اطلاعات کاربر</div>
+            <div class="uc-item admin-uc">🗑 حذف کاربر</div>
+            <div class="uc-item admin-uc">🗂 مشاهده همه آزمون‌ها</div>
+            <div class="uc-item admin-uc">🧹 پاکسازی تلاش‌های نیمه‌کاره</div>
+
+            <div class="uc-group-label"><span class="dot" style="background:var(--accent);"></span>استاد</div>
+            <div class="uc-item teacher-uc">📝 ایجاد آزمون</div>
+            <div class="uc-item teacher-uc">✏️ ویرایش / حذف آزمون</div>
+            <div class="uc-item teacher-uc">📌 نهایی‌سازی آزمون</div>
+            <div class="uc-item teacher-uc">❓ مدیریت سوالات</div>
+            <div class="uc-item teacher-uc">📊 مشاهده نتایج آزمون</div>
+            <div class="uc-item teacher-uc">🗒 تصحیح سوالات تشریحی</div>
+            <div class="uc-item teacher-uc">📨 رسیدگی به اعتراض نمره</div>
+
+            <div class="uc-group-label"><span class="dot" style="background:var(--green);"></span>دانشجو</div>
+            <div class="uc-item student-uc">👀 مشاهده آزمون‌های فعال</div>
+            <div class="uc-item student-uc">✍️ شرکت در آزمون</div>
+            <div class="uc-item student-uc">📎 آپلود فایل پاسخ تشریحی</div>
+            <div class="uc-item student-uc">💾 ذخیره خودکار پاسخ</div>
+            <div class="uc-item student-uc">📤 ارسال نهایی آزمون</div>
+            <div class="uc-item student-uc">📈 مشاهده نتیجه فوری</div>
+            <div class="uc-item student-uc">✋ ثبت اعتراض به نمره</div>
+            <div class="uc-item student-uc">📊 مشاهده کارنامه</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right space for layout balance -->
+      <div></div>
+    </div>
+
+    <div class="legend" style="margin-top:20px;">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--red);"></div>مدیر سیستم</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--accent);"></div>استاد</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--green);"></div>دانشجو</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--violet);"></div>مشترک</div>
+    </div>
+
+    <!-- Include / Extend relations -->
+    <div class="relations">
+      <div class="relation"><span class="rel-type">«include»</span> شرکت در آزمون <span class="rel-arrow">→</span> ذخیره خودکار پاسخ</div>
+      <div class="relation"><span class="rel-type">«extend»</span> شرکت در آزمون <span class="rel-arrow">┄</span> اتمام خودکار زمان</div>
+      <div class="relation"><span class="rel-type">«include»</span> ارسال نهایی آزمون <span class="rel-arrow">→</span> تصحیح خودکار سوالات تستی</div>
+      <div class="relation"><span class="rel-type">«extend»</span> مشاهده نتیجه <span class="rel-arrow">┄</span> ثبت اعتراض به نمره</div>
+      <div class="relation"><span class="rel-type">«include»</span> تصحیح سوالات تشریحی <span class="rel-arrow">→</span> محاسبه مجدد نمره کل</div>
+      <div class="relation"><span class="rel-type">«extend»</span> ورود به سامانه <span class="rel-arrow">┄</span> بررسی تاییدیه استاد</div>
+    </div>
+
+    <div class="note-box">
+      <strong>نکته:</strong> حساب‌های جدید استاد پس از ثبت‌نام تا زمان تایید توسط مدیر سیستم (<code>is_verified</code>) امکان ورود ندارند؛
+      دانشجویان بلافاصله پس از ثبت‌نام می‌توانند وارد شوند. «شرکت در آزمون» فقط در بازه <code>start_time</code> تا <code>end_time</code>
+      و برای آزمون‌های <code>is_active</code> امکان‌پذیر است.
+    </div>
+  </div>
+</section>
+
+<!-- ══ 2. CLASS DIAGRAM ═══════════════════════════════════ -->
+<section class="section" id="class" style="padding-top:20px;">
+  <div class="section-header">
+    <div class="section-num">۲</div>
+    <div>
+      <div class="section-title">Class Diagram</div>
+      <div class="section-desc">نمودار کلاس — ساختار داده و روابط بین موجودیت‌ها (مطابق models.py)</div>
+    </div>
+  </div>
+
+  <div class="diagram-box">
+    <div class="class-grid">
+
+      <!-- User -->
+      <div class="class-box">
+        <div class="class-name" style="color:var(--accent);">👤 User</div>
+        <div class="class-fields">
+          <div class="field"><span class="field-vis">+</span>id <span class="field-type">int PK</span></div>
+          <div class="field"><span class="field-vis">+</span>username <span class="field-type">str unique</span></div>
+          <div class="field"><span class="field-vis">-</span>password_hash <span class="field-type">str (SHA-256)</span></div>
+          <div class="field"><span class="field-vis">+</span>full_name <span class="field-type">str</span></div>
+          <div class="field"><span class="field-vis">+</span>email <span class="field-type">str unique</span></div>
+          <div class="field"><span class="field-vis">+</span>role <span class="field-type">enum admin/teacher/student</span></div>
+          <div class="field"><span class="field-vis">+</span>is_verified <span class="field-type">bool</span></div>
+          <div class="field"><span class="field-vis">+</span>created_at <span class="field-type">datetime</span></div>
+        </div>
+        <div class="class-methods">
+          <div class="method">+ login()</div>
+          <div class="method">+ logout()</div>
+          <div class="method">+ update_profile()</div>
+          <div class="method">- hash_password()</div>
+        </div>
+      </div>
+
+      <!-- UserSession -->
+      <div class="class-box">
+        <div class="class-name" style="color:var(--violet);">🔑 UserSession</div>
+        <div class="class-fields">
+          <div class="field"><span class="field-vis">+</span>id <span class="field-type">int PK</span></div>
+          <div class="field"><span class="field-vis">+</span>user_id <span class="field-type">int FK</span></div>
+          <div class="field"><span class="field-vis">-</span>token <span class="field-type">str unique</span></div>
+          <div class="field"><span class="field-vis">+</span>expires_at <span class="field-type">datetime</span></div>
+        </div>
+        <div class="class-methods">
+          <div class="method">+ is_valid()</div>
+          <div class="method">+ revoke()</div>
+        </div>
+      </div>
+
+      <!-- Exam -->
+      <div class="class-box">
+        <div class="class-name" style="color:var(--amber);">📋 Exam</div>
+        <div class="class-fields">
+          <div class="field"><span class="field-vis">+</span>id <span class="field-type">int PK</span></div>
+          <div class="field"><span class="field-vis">+</span>title <span class="field-type">str</span></div>
+          <div class="field"><span class="field-vis">+</span>description <span class="field-type">text</span></div>
+          <div class="field"><span class="field-vis">+</span>start_time <span class="field-type">datetime</span></div>
+          <div class="field"><span class="field-vis">+</span>end_time <span class="field-type">datetime</span></div>
+          <div class="field"><span class="field-vis">+</span>duration_minutes <span class="field-type">int</span></div>
+          <div class="field"><span class="field-vis">+</span>creator_id <span class="field-type">int FK</span></div>
+          <div class="field"><span class="field-vis">+</span>is_active <span class="field-type">bool</span></div>
+          <div class="field"><span class="field-vis">+</span>is_finalized <span class="field-type">bool</span></div>
+          <div class="field"><span class="field-vis">+</span>created_at <span class="field-type">datetime</span></div>
+        </div>
+        <div class="class-methods">
+          <div class="method">+ is_open()</div>
+          <div class="method">+ finalize()</div>
+          <div class="method">+ get_questions()</div>
+        </div>
+      </div>
+
+      <!-- Question -->
+      <div class="class-box">
+        <div class="class-name" style="color:var(--green);">❓ Question</div>
+        <div class="class-fields">
+          <div class="field"><span class="field-vis">+</span>id <span class="field-type">int PK</span></div>
+          <div class="field"><span class="field-vis">+</span>exam_id <span class="field-type">int FK</span></div>
+          <div class="field"><span class="field-vis">+</span>question_text <span class="field-type">text</span></div>
+          <div class="field"><span class="field-vis">+</span>question_type <span class="field-type">enum MC/descriptive</span></div>
+          <div class="field"><span class="field-vis">+</span>points <span class="field-type">float</span></div>
+          <div class="field"><span class="field-vis">-</span>options <span class="field-type">json {a,b,c,d}</span></div>
+          <div class="field"><span class="field-vis">-</span>correct_answer <span class="field-type">str</span></div>
+          <div class="field"><span class="field-vis">+</span>time_limit <span class="field-type">int sec (۰=نامحدود)</span></div>
+        </div>
+        <div class="class-methods">
+          <div class="method">+ check_answer(ans)</div>
+          <div class="method">+ get_options()</div>
+        </div>
+      </div>
+
+      <!-- ExamResult -->
+      <div class="class-box">
+        <div class="class-name" style="color:var(--red);">📊 ExamResult</div>
+        <div class="class-fields">
+          <div class="field"><span class="field-vis">+</span>id <span class="field-type">int PK</span></div>
+          <div class="field"><span class="field-vis">+</span>exam_id <span class="field-type">int FK</span></div>
+          <div class="field"><span class="field-vis">+</span>student_id <span class="field-type">int FK</span></div>
+          <div class="field"><span class="field-vis">+</span>score <span class="field-type">float</span></div>
+          <div class="field"><span class="field-vis">+</span>descriptive_score <span class="field-type">float</span></div>
+          <div class="field"><span class="field-vis">+</span>descriptive_graded <span class="field-type">bool</span></div>
+          <div class="field"><span class="field-vis">+</span>teacher_comment <span class="field-type">text</span></div>
+          <div class="field"><span class="field-vis">-</span>answers <span class="field-type">json</span></div>
+          <div class="field"><span class="field-vis">-</span>file_metadata <span class="field-type">json</span></div>
+          <div class="field"><span class="field-vis">+</span>started_at <span class="field-type">datetime</span></div>
+          <div class="field"><span class="field-vis">+</span>submitted_at <span class="field-type">datetime</span></div>
+        </div>
+        <div class="class-methods">
+          <div class="method">+ auto_grade_mc()</div>
+          <div class="method">+ apply_descriptive_score()</div>
+          <div class="method">+ get_percentage()</div>
+        </div>
+      </div>
+
+      <!-- GradeAppeal -->
+      <div class="class-box">
+        <div class="class-name" style="color:var(--rose);">📨 GradeAppeal</div>
+        <div class="class-fields">
+          <div class="field"><span class="field-vis">+</span>id <span class="field-type">int PK</span></div>
+          <div class="field"><span class="field-vis">+</span>result_id <span class="field-type">int FK</span></div>
+          <div class="field"><span class="field-vis">+</span>student_id <span class="field-type">int FK</span></div>
+          <div class="field"><span class="field-vis">+</span>appeal_text <span class="field-type">text</span></div>
+          <div class="field"><span class="field-vis">+</span>status <span class="field-type">enum pending/accepted/rejected</span></div>
+          <div class="field"><span class="field-vis">+</span>teacher_reply <span class="field-type">text</span></div>
+          <div class="field"><span class="field-vis">+</span>old_score <span class="field-type">float</span></div>
+          <div class="field"><span class="field-vis">+</span>new_score <span class="field-type">float</span></div>
+          <div class="field"><span class="field-vis">+</span>created_at <span class="field-type">datetime</span></div>
+          <div class="field"><span class="field-vis">+</span>reviewed_at <span class="field-type">datetime</span></div>
+        </div>
+        <div class="class-methods">
+          <div class="method">+ submit()</div>
+          <div class="method">+ review(decision, new_score)</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Relations -->
+    <div class="relations">
+      <div class="relation"><span class="rel-type">1</span><span class="rel-arrow">──</span>User has<span class="rel-arrow">──</span><span class="rel-type">0..*</span> UserSession</div>
+      <div class="relation"><span class="rel-type">1</span><span class="rel-arrow">──</span>User creates [creator]<span class="rel-arrow">──</span><span class="rel-type">0..*</span> Exam</div>
+      <div class="relation"><span class="rel-type">1</span><span class="rel-arrow">◆──</span>Exam contains<span class="rel-arrow">──</span><span class="rel-type">0..*</span> Question</div>
+      <div class="relation"><span class="rel-type">1</span><span class="rel-arrow">◇──</span>Exam produces<span class="rel-arrow">──</span><span class="rel-type">0..*</span> ExamResult</div>
+      <div class="relation"><span class="rel-type">1</span><span class="rel-arrow">──</span>User takes [student]<span class="rel-arrow">──</span><span class="rel-type">0..*</span> ExamResult</div>
+      <div class="relation"><span class="rel-type">1</span><span class="rel-arrow">──</span>ExamResult is appealed by<span class="rel-arrow">──</span><span class="rel-type">0..*</span> GradeAppeal</div>
+      <div class="relation"><span class="rel-type">1</span><span class="rel-arrow">──</span>User files [student]<span class="rel-arrow">──</span><span class="rel-type">0..*</span> GradeAppeal</div>
+    </div>
+
+    <div class="legend" style="margin-top:16px;">
+      <div class="legend-item">🔢 <b style="color:var(--txt);">1 / 0..*</b> — نسبت کاردینالیتی (Multiplicity)</div>
+      <div class="legend-item">◆ ترکیب (Composition) — سوال بدون آزمون مادر معنا ندارد</div>
+      <div class="legend-item">◇ تجمعی (Aggregation) — نتیجه‌ی آزمون به دانشجو (کاربر) هم وابسته است و جزء انداموار آزمون نیست</div>
+      <div class="legend-item">── انجمن (Association) ساده</div>
+    </div>
+
+    <div class="note-box">
+      <strong>نکته پیاده‌سازی:</strong> متدهای بالا بازنمایی مفهومی منطق دامنه هستند. در پیاده‌سازی واقعی، این رفتارها به‌صورت
+      Route Handlerهای FastAPI در <code>main.py</code> (رویکرد Procedural + ORM) پیاده شده‌اند، نه به‌عنوان متد مستقیم روی
+      کلاس‌های SQLAlchemy در <code>models.py</code>.
+    </div>
+  </div>
+</section>
+
+<!-- ══ 3. SEQUENCE DIAGRAM ════════════════════════════════ -->
+<section class="section" id="sequence" style="padding-top:20px;">
+  <div class="section-header">
+    <div class="section-num">۳</div>
+    <div>
+      <div class="section-title">Sequence Diagram</div>
+      <div class="section-desc">نمودار توالی — چهار سناریوی کلیدی: ورود به سامانه، شرکت در آزمون، تصحیح تشریحی، و رسیدگی به اعتراض نمره</div>
+    </div>
+  </div>
+
+  <div class="diagram-box">
+
+    <nav class="flow-nav">
+      <a href="#seq-login" style="--flow-color:var(--violet);">۳.۱ ورود به سامانه</a>
+      <a href="#seq-exam" style="--flow-color:var(--green);">۳.۲ شرکت در آزمون</a>
+      <a href="#seq-grade" style="--flow-color:var(--accent);">۳.۳ تصحیح تشریحی</a>
+      <a href="#seq-appeal" style="--flow-color:var(--rose);">۳.۴ اعتراض به نمره</a>
+    </nav>
+
+    <!-- 3.1 Login -->
+    <div class="flow-block" id="seq-login" style="--flow-color:var(--violet);--flow-tint:rgba(155,123,255,.12);--flow-tint-border:rgba(155,123,255,.35);">
+      <div class="flow-head">
+        <span class="flow-num">۳.۱</span>
+        <div class="flow-title">
+          <h3><span class="flow-icon">🔐</span> ورود به سامانه <span class="flow-sub">(با بررسی تایید استاد)</span></h3>
+          <p>جریان مشترک بین هر سه نقش؛ حساب استادان تازه ثبت‌نام‌شده تا تایید ادمین مسدود است.</p>
+        </div>
+      </div>
+
+      <div class="seq-box">
+        <table class="seq-table">
+          <thead>
+            <tr>
+              <td class="lifeline" style="color:var(--green);">👤 کاربر</td>
+              <td class="lifeline" style="color:var(--accent);">🌐 Browser</td>
+              <td class="lifeline" style="color:var(--amber);">⚡ FastAPI</td>
+              <td class="lifeline" style="color:var(--violet);">🗄 Database</td>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>وارد کردن نام‌کاربری و رمز عبور</td><td class="msg-cell"><span class="arrow-right">POST /login →</span></td><td></td><td></td></tr>
+            <tr><td></td><td></td><td class="msg-cell"><span class="arrow-right">حذف فاصله‌های اضافه (strip) →</span></td><td></td></tr>
+            <tr><td></td><td></td><td class="msg-cell"><span class="arrow-right">جست‌وجوی کاربر →</span></td><td>query users WHERE username</td></tr>
+            <tr><td></td><td></td><td></td><td class="msg-cell" style="color:var(--violet);"><span class="arrow-left">← رکورد کاربر (یا None)</span></td></tr>
+            <tr><td colspan="4"><div class="alt-box deny">⛔ اگر رمز عبور نادرست بود → نمایش خطای «نام کاربری یا رمز عبور اشتباه است» و توقف جریان</div></td></tr>
+            <tr><td colspan="4"><div class="alt-box deny">⛔ اگر role=teacher و is_verified=false → نمایش خطای «حساب استادی هنوز تایید نشده است»</div></td></tr>
+            <tr><td></td><td></td><td class="msg-cell"><span class="arrow-right">ساخت session token امن →</span></td><td></td></tr>
+            <tr><td></td><td></td><td class="msg-cell"><span class="arrow-right">ثبت نشست جدید →</span></td><td>INSERT user_sessions (token, expires_at = +۲۴h)</td></tr>
+            <tr><td></td><td class="msg-cell"><span class="arrow-left">← Set-Cookie(session_token) + Redirect /dashboard</span></td><td></td><td></td></tr>
+            <tr><td>هدایت خودکار به داشبورد</td><td class="msg-cell"><span class="arrow-right">GET /dashboard →</span></td><td></td><td></td></tr>
+            <tr><td></td><td></td><td class="msg-cell"><span class="arrow-right">تعیین نقش و بارگذاری داده‌های مرتبط →</span></td><td>query متناسب با role</td></tr>
+            <tr><td></td><td class="msg-cell"><span class="arrow-left">← صفحه داشبورد اختصاصی نقش</span></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note-box">
+        ✦ نام‌کاربری و رمز عبور همیشه <strong>strip</strong> می‌شوند تا فاصله اضافی باعث خطای ورود نشود<br>
+        ✦ Session با کوکی <strong>httponly</strong> و انقضای ۲۴ ساعته صادر می‌شود<br>
+        ✦ صفحه داشبورد بسته به نقش (دانشجو / استاد / ادمین) کاملاً متفاوت رندر می‌شود
+      </div>
+    </div>
+
+    <!-- 3.2 Take exam -->
+    <div class="flow-block" id="seq-exam" style="--flow-color:var(--green);--flow-tint:rgba(0,229,160,.12);--flow-tint-border:rgba(0,229,160,.35);">
+      <div class="flow-head">
+        <span class="flow-num">۳.۲</span>
+        <div class="flow-title">
+          <h3><span class="flow-icon">✍️</span> شرکت در آزمون و ثبت پاسخ‌ها</h3>
+          <p>شامل منطق ازسرگیری آزمون نیمه‌کاره، تایمر شخصی، آپلود فایل و تصحیح خودکار سوالات تستی.</p>
+        </div>
+      </div>
+
+      <div class="seq-box">
+        <table class="seq-table">
+          <thead>
+            <tr>
+              <td class="lifeline" style="color:var(--green);">👤 دانشجو</td>
+              <td class="lifeline" style="color:var(--accent);">🌐 Browser</td>
+              <td class="lifeline" style="color:var(--amber);">⚡ FastAPI</td>
+              <td class="lifeline" style="color:var(--violet);">🗄 Database</td>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>کلیک روی آزمون فعال</td><td class="msg-cell"><span class="arrow-right">GET /exams/{id}/take →</span></td><td></td><td></td></tr>
+            <tr><td></td><td></td><td class="msg-cell"><span class="arrow-right">بررسی session →</span></td><td>query user_sessions</td></tr>
+            <tr><td></td><td></td><td></td><td class="msg-cell" style="color:var(--violet);"><span class="arrow-left">← user object</span></td></tr>
+            <tr><td></td><td></td><td class="msg-cell"><span class="arrow-right">بررسی بازه زمانی و is_active →</span></td><td>query exams + questions</td></tr>
+            <tr><td colspan="4"><div class="alt-box deny">⛔ اگر خارج از بازه زمانی باشد → نمایش صفحه exam_closed</div></td></tr>
+            <tr><td></td><td></td><td class="msg-cell"><span class="arrow-right">بررسی نتیجه قبلی دانشجو →</span></td><td>query exam_results</td></tr>
+            <tr><td colspan="4"><div class="alt-box">↩ اگر قبلاً submit شده → Redirect مستقیم به /results/{id}</div></td></tr>
+            <tr><td colspan="4"><div class="alt-box">⏱ اگر مهلت رکورد نیمه‌کاره گذشته باشد → ریست تایمر (started_at) و پاک‌سازی پاسخ‌های قبلی</div></td></tr>
+            <tr><td></td><td class="msg-cell"><span class="arrow-left">← HTML صفحه آزمون + ضرب‌الاجل شخصی</span></td><td></td><td></td></tr>
+            <tr><td colspan="4"><div class="loop-box">↻ loop: دانشجو به سوالات پاسخ می‌دهد؛ پاسخ‌ها در localStorage ذخیره خودکار می‌شوند</div></td></tr>
+            <tr><td>کلیک «ارسال پاسخ‌ها» یا اتمام خودکار وقت</td><td class="msg-cell"><span class="arrow-right">POST /exams/{id}/submit →</span></td><td></td><td></td></tr>
+            <tr><td></td><td></td><td class="msg-cell"><span class="arrow-right">تصحیح خودکار سوالات تستی →</span></td><td></td></tr>
+            <tr><td></td><td></td><td class="msg-cell"><span class="arrow-right">ذخیره فایل‌های تشریحی (حداکثر ۱۰MB هرکدام) →</span></td><td>INSERT/UPDATE exam_results</td></tr>
+            <tr><td></td><td></td><td></td><td class="msg-cell" style="color:var(--violet);"><span class="arrow-left">← result_id</span></td></tr>
+            <tr><td></td><td class="msg-cell"><span class="arrow-left">← Redirect /results/{id}</span></td><td></td><td></td></tr>
+            <tr><td>مشاهده نتیجه</td><td class="msg-cell"><span class="arrow-right">GET /results/{id} →</span></td><td></td><td></td></tr>
+            <tr><td></td><td></td><td class="msg-cell"><span class="arrow-right">بارگذاری نتیجه و سوالات →</span></td><td>query exam_results + questions</td></tr>
+            <tr><td colspan="4"><div class="alt-box">📝 اگر آزمون شامل سوال تشریحی باشد → نمره نهایی «در انتظار تصحیح استاد» می‌ماند</div></td></tr>
+            <tr><td></td><td class="msg-cell"><span class="arrow-left">← صفحه نتیجه + نمره تستی محاسبه‌شده</span></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note-box">
+        ✦ برای هر دانشجو یک ضرب‌الاجل شخصی بر اساس <strong>started_at + duration_minutes</strong> محاسبه می‌شود (نه دیرتر از پایان بازه آزمون)<br>
+        ✦ اگر وقت تمام شود، جاوااسکریپت صفحه به‌طور خودکار فرم را ارسال می‌کند<br>
+        ✦ حجم هر فایل آپلودی محدود به ۱۰ مگابایت است<br>
+        ✦ نمره سوالات تشریحی تا زمان تصحیح دستی استاد وارد نمره نهایی نمی‌شود
+      </div>
+    </div>
+
+    <!-- 3.3 Descriptive grading -->
+    <div class="flow-block" id="seq-grade" style="--flow-color:var(--accent);--flow-tint:rgba(0,212,255,.12);--flow-tint-border:rgba(0,212,255,.35);">
+      <div class="flow-head">
+        <span class="flow-num">۳.۳</span>
+        <div class="flow-title">
+          <h3><span class="flow-icon">🗒</span> تصحیح سوالات تشریحی توسط استاد</h3>
+          <p>استاد فقط می‌تواند نتایج آزمون‌های خودش را تصحیح کند (بررسی creator_id).</p>
+        </div>
+      </div>
+
+      <div class="seq-box">
+        <table class="seq-table">
+          <thead>
+            <tr>
+              <td class="lifeline" style="color:var(--accent);">🎓 استاد</td>
+              <td class="lifeline" style="color:var(--accent);">🌐 Browser</td>
+              <td class="lifeline" style="color:var(--amber);">⚡ FastAPI</td>
+              <td class="lifeline" style="color:var(--violet);">🗄 Database</td>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>انتخاب «تصحیح» برای یک دانشجو</td><td class="msg-cell"><span class="arrow-right">GET /results/{id}/grade →</span></td><td></td><td></td></tr>
+            <tr><td></td><td></td><td class="msg-cell"><span class="arrow-right">بررسی مالکیت آزمون →</span></td><td>query exam+result+student+questions</td></tr>
+            <tr><td></td><td></td><td></td><td class="msg-cell" style="color:var(--violet);"><span class="arrow-left">← داده‌ها + فایل‌های آپلودی دانشجو</span></td></tr>
+            <tr><td></td><td class="msg-cell"><span class="arrow-left">← فرم تصحیح با نمایش پاسخ‌ها و فایل‌ها</span></td><td></td><td></td></tr>
+            <tr><td>وارد کردن نمره هر سوال تشریحی و نظر کلی</td><td class="msg-cell"><span class="arrow-right">POST /results/{id}/grade →</span></td><td></td><td></td></tr>
+            <tr><td></td><td></td><td class="msg-cell"><span class="arrow-right">کلمپ هر نمره بین ۰ و حداکثر همان سوال →</span></td><td></td></tr>
+            <tr><td></td><td></td><td class="msg-cell"><span class="arrow-right">محاسبه مجدد نمره تستی + جمع با تشریحی →</span></td><td></td></tr>
+            <tr><td></td><td></td><td class="msg-cell"><span class="arrow-right">ذخیره نتیجه نهایی →</span></td><td>UPDATE exam_results (descriptive_graded=true, score)</td></tr>
+            <tr><td></td><td class="msg-cell"><span class="arrow-left">← Redirect به لیست نتایج آزمون</span></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note-box">
+        ✦ نمره هر سوال تشریحی هرگز نمی‌تواند از حداکثر نمره همان سوال بیشتر شود<br>
+        ✦ نمره نهایی = نمره خودکار سوالات تستی + مجموع نمرات واردشده برای سوالات تشریحی<br>
+        ✦ پس از این مرحله، دانشجو می‌تواند در صورت نیاز به نمره اعتراض ثبت کند
+      </div>
+    </div>
+
+    <!-- 3.4 Appeal -->
+    <div class="flow-block" id="seq-appeal" style="--flow-color:var(--rose);--flow-tint:rgba(255,79,163,.12);--flow-tint-border:rgba(255,79,163,.35);">
+      <div class="flow-head">
+        <span class="flow-num">۳.۴</span>
+        <div class="flow-title">
+          <h3><span class="flow-icon">📨</span> فرآیند اعتراض به نمره</h3>
+          <p>دو فاز مجزا در زمان: ابتدا ثبت اعتراض توسط دانشجو، سپس بررسی و تصمیم‌گیری توسط استاد.</p>
+        </div>
+      </div>
+
+      <div class="seq-box">
+        <table class="seq-table">
+          <thead>
+            <tr>
+              <td class="lifeline" style="color:var(--green);">👤 دانشجو</td>
+              <td class="lifeline" style="color:var(--amber);">⚡ FastAPI</td>
+              <td class="lifeline" style="color:var(--violet);">🗄 Database</td>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>مشاهده نمره و کلیک «ثبت اعتراض»</td><td class="msg-cell"><span class="arrow-right">POST /results/{id}/appeal →</span></td><td></td></tr>
+            <tr><td></td><td class="msg-cell"><span class="arrow-right">بررسی طول متن (حداقل ۱۰ کاراکتر) →</span></td><td></td></tr>
+            <tr><td colspan="3"><div class="alt-box deny">⛔ اگر اعتراض «pending» دیگری برای همین نتیجه وجود داشته باشد → رد درخواست</div></td></tr>
+            <tr><td></td><td class="msg-cell"><span class="arrow-right">ثبت اعتراض جدید →</span></td><td>INSERT grade_appeals (status=pending, old_score)</td></tr>
+            <tr><td></td><td></td><td class="msg-cell" style="color:var(--violet);"><span class="arrow-left">← appeal_id</span></td></tr>
+            <tr><td></td><td class="msg-cell"><span class="arrow-left">← Redirect با پیام «اعتراض با موفقیت ثبت شد»</span></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="phase-divider" style="--flow-color:var(--rose);">⏳ در ادامه (زمان بعد) — بررسی توسط استاد</div>
+
+      <div class="seq-box">
+        <table class="seq-table">
+          <thead>
+            <tr>
+              <td class="lifeline" style="color:var(--accent);">🎓 استاد</td>
+              <td class="lifeline" style="color:var(--amber);">⚡ FastAPI</td>
+              <td class="lifeline" style="color:var(--violet);">🗄 Database</td>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>ورود به صفحه «اعتراض‌ها»</td><td class="msg-cell"><span class="arrow-right">GET /appeals →</span></td><td></td></tr>
+            <tr><td></td><td class="msg-cell"><span class="arrow-right">دریافت اعتراض‌های در انتظار مربوط به آزمون‌های استاد →</span></td><td>query grade_appeals JOIN exam_results</td></tr>
+            <tr><td></td><td></td><td class="msg-cell" style="color:var(--violet);"><span class="arrow-left">← فهرست اعتراض‌ها</span></td></tr>
+            <tr><td></td><td class="msg-cell"><span class="arrow-left">← نمایش فهرست اعتراض‌ها</span></td><td></td></tr>
+            <tr><td>بررسی متن و تصمیم‌گیری (پذیرش/رد) + نمره جدید در صورت پذیرش</td><td class="msg-cell"><span class="arrow-right">POST /appeals/{id}/review →</span></td><td></td></tr>
+            <tr><td colspan="3"><div class="alt-box ok">✅ در صورت پذیرش → کلمپ نمره جدید بین ۰ و مجموع نمرات آزمون، به‌روزرسانی ExamResult.score</div></td></tr>
+            <tr><td colspan="3"><div class="alt-box deny">❌ در صورت رد → فقط ثبت پاسخ استاد، بدون تغییر نمره</div></td></tr>
+            <tr><td></td><td class="msg-cell"><span class="arrow-right">ثبت نتیجه بررسی →</span></td><td>UPDATE grade_appeals (status, reviewed_at, teacher_reply)</td></tr>
+            <tr><td></td><td class="msg-cell"><span class="arrow-left">← Redirect به صفحه نتایج آزمون</span></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note-box">
+        ✦ هر نتیجه در هر لحظه حداکثر یک اعتراض «در انتظار» می‌تواند داشته باشد<br>
+        ✦ نمره جدید هرگز نمی‌تواند از مجموع نمرات آزمون بیشتر یا از صفر کمتر شود<br>
+        ✦ فقط استادِ سازنده‌ی همان آزمون اجازه‌ی بررسی اعتراض را دارد<br>
+        ✦ نتیجه بررسی و پاسخ استاد در صفحه نتیجه‌ی دانشجو نمایش داده می‌شود
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ 4. STATE DIAGRAM ═══════════════════════════════════ -->
+<section class="section" id="state" style="padding-top:20px;">
+  <div class="section-header">
+    <div class="section-num">۴</div>
+    <div>
+      <div class="section-title">State Diagram</div>
+      <div class="section-desc">نمودار حالت — چرخه عمر یک نتیجه آزمون (ExamResult) از شروع تا تعیین‌تکلیف اعتراض</div>
+    </div>
+  </div>
+
+  <div class="diagram-box">
+    <div class="state-flow">
+      <div class="state-node st-start"><span>●</span> شروع‌نشده <span class="state-tag">هیچ رکورد ExamResult</span></div>
+      <div class="flow-arrow">↓ کلیک روی آزمون فعال</div>
+      <div class="state-node st-progress">در حال انجام <span class="state-tag">started_at ثبت شد</span></div>
+      <div class="state-loop">↻ پاسخ‌گویی + ذخیره خودکار پیش‌نویس (وضعیت بدون تغییر)</div>
+      <div class="flow-arrow">↓ ارسال دستی یا اتمام خودکار تایمر</div>
+      <div class="state-node st-progress">ارسال‌شده <span class="state-tag">submitted_at ثبت شد، نمره تستی محاسبه شد</span></div>
+
+      <div class="decision-row">
+        <div class="yes-branch">بدون سوال تشریحی</div>
+        <div class="decision-mid">؟</div>
+        <div class="no-branch">دارای سوال تشریحی</div>
+      </div>
+
+      <div class="flow-arrow">↓ (بدون تشریحی)</div>
+      <div class="state-node st-final">نهایی <span class="state-tag">score = نمره تستی</span></div>
+
+      <div class="flow-arrow" style="margin-top:14px;">↓ (دارای تشریحی)</div>
+      <div class="state-node st-wait">در انتظار تصحیح <span class="state-tag">descriptive_graded = false</span></div>
+      <div class="flow-arrow">↓ استاد نمرات را وارد می‌کند</div>
+      <div class="state-node st-final">تصحیح‌شده <span class="state-tag">score = تستی + تشریحی</span></div>
+
+      <div class="decision-row">
+        <div class="no-branch">بدون اعتراض</div>
+        <div class="decision-mid">؟</div>
+        <div class="yes-branch">ثبت اعتراض</div>
+      </div>
+
+      <div class="flow-arrow">↓ (اعتراض ثبت شد)</div>
+      <div class="state-node st-appeal">اعتراض در انتظار بررسی <span class="state-tag">GradeAppeal.status = pending</span></div>
+      <div class="flow-arrow">↓ استاد بررسی می‌کند</div>
+
+      <div class="decision-row">
+        <div class="no-branch">رد اعتراض</div>
+        <div class="decision-mid">؟</div>
+        <div class="yes-branch">پذیرش اعتراض</div>
+      </div>
+
+      <div class="flow-arrow">↓</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="state-node st-reject">اعتراض ردشده <span class="state-tag">نمره ثابت</span></div>
+        <div class="state-node st-final">اعتراض پذیرفته‌شده <span class="state-tag">نمره جدید جایگزین شد</span></div>
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="state-node st-final"><span>■</span> پایان چرخه عمر</div>
+    </div>
+
+    <div class="note-box">
+      <strong>چرا این نمودار مهم است:</strong> برخلاف یک سامانه آزمون ساده که فقط «ثبت‌شده / تصحیح‌شده» دارد، این پروژه
+      به دلیل وجود سوالات تشریحی (نیازمند تصحیح دستی) و سازوکار اعتراض به نمره، چرخه‌عمر چندمرحله‌ای و شرطی برای هر
+      <code>ExamResult</code> دارد که مستقیماً روی فیلدهای <code>descriptive_graded</code> و رابطه با <code>GradeAppeal</code>
+      در پایگاه‌داده متکی است.
+    </div>
+  </div>
+</section>
+
+<!-- ══ 5. ACTIVITY DIAGRAM ════════════════════════════════ -->
+<section class="section" id="activity" style="padding-top:20px;padding-bottom:60px;">
+  <div class="section-header">
+    <div class="section-num">۵</div>
+    <div>
+      <div class="section-title">Activity Diagram</div>
+      <div class="section-desc">نمودار فعالیت — جریان کامل سیستم از ورود تا نتیجه نهایی</div>
+    </div>
+  </div>
+
+  <div class="diagram-box">
+    <div class="activity-wrap">
+      <!-- User Flow -->
+      <div class="activity-lane">
+        <div class="lane-title user">👤 کاربر / دانشجو</div>
+        <div class="flow-steps">
+          <div class="flow-step"><div class="flow-step-num">●</div>شروع</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><div class="flow-step-num">۱</div>ورود به صفحه اصلی</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><div class="flow-step-num">۲</div>ثبت‌نام (با انتخاب نقش) یا ورود</div>
+          <div class="flow-arrow">↓</div>
+          <div class="decision-row">
+            <div class="no-branch">✗ اطلاعات نادرست / حساب استاد تاییدنشده</div>
+            <div class="decision-mid">؟</div>
+            <div class="yes-branch">✓ احراز هویت موفق</div>
+          </div>
+          <div class="flow-arrow">↓ (موفق)</div>
+          <div class="flow-step"><div class="flow-step-num">۳</div>ورود به داشبورد متناسب با نقش</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><div class="flow-step-num">۴</div>مشاهده آزمون‌های فعال / آزمون‌های خودم / کاربران سیستم</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><div class="flow-step-num">۵</div>شروع یا ادامهٔ آزمون</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><div class="flow-step-num">۶</div>پاسخ‌گویی سوال‌به‌سوال (تستی/تشریحی + آپلود فایل) با تاییدیهٔ هر پاسخ</div>
+          <div class="flow-arrow">↓</div>
+          <div class="decision-row">
+            <div class="no-branch">⏱ اتمام خودکار زمان</div>
+            <div class="decision-mid">؟</div>
+            <div class="yes-branch">✓ ارسال دستی</div>
+          </div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><div class="flow-step-num">۷</div>مشاهده نتیجه فوری (نمرهٔ تستی)</div>
+          <div class="flow-arrow">↓</div>
+          <div class="decision-row">
+            <div class="yes-branch">بدون تشریحی → نمره قطعی</div>
+            <div class="decision-mid">؟</div>
+            <div class="no-branch">دارای تشریحی → در انتظار تصحیح</div>
+          </div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><div class="flow-step-num">۸</div>مشاهده کارنامهٔ کامل</div>
+          <div class="flow-arrow">↓ (در صورت نیاز)</div>
+          <div class="flow-step"><div class="flow-step-num">۹</div>ثبت اعتراض به نمره و پیگیری پاسخ استاد</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><div class="flow-step-num">■</div>پایان</div>
+        </div>
+      </div>
+
+      <!-- System Flow -->
+      <div class="activity-lane">
+        <div class="lane-title system">⚡ سیستم (FastAPI)</div>
+        <div class="flow-steps">
+          <div class="flow-step"><div class="flow-step-num">●</div>دریافت درخواست</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><div class="flow-step-num">۱</div>بررسی session_token (Cookie)</div>
+          <div class="flow-arrow">↓</div>
+          <div class="decision-row">
+            <div class="no-branch">✗ منقضی / نامعتبر</div>
+            <div class="decision-mid">؟</div>
+            <div class="yes-branch">✓ معتبر</div>
+          </div>
+          <div class="flow-arrow">↓ (معتبر)</div>
+          <div class="flow-step"><div class="flow-step-num">۲</div>بارگذاری اطلاعات کاربر و نقش (و بررسی is_verified برای استاد)</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><div class="flow-step-num">۳</div>بررسی بازهٔ زمانی و وضعیت فعال/نهایی‌شدهٔ آزمون</div>
+          <div class="flow-arrow">↓</div>
+          <div class="decision-row">
+            <div class="no-branch">✗ خارج از بازه / غیرفعال</div>
+            <div class="decision-mid">؟</div>
+            <div class="yes-branch">✓ مجاز</div>
+          </div>
+          <div class="flow-arrow">↓ (مجاز)</div>
+          <div class="flow-step"><div class="flow-step-num">۴</div>ایجاد یا ادامهٔ رکورد ExamResult (منطق Resume)</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><div class="flow-step-num">۵</div>بارگذاری سوالات از پایگاه‌داده</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><div class="flow-step-num">۶</div>دریافت پاسخ‌ها و فایل‌های ضمیمهٔ ارسالی</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><div class="flow-step-num">۷</div>تصحیح خودکار سوالات تستی + ذخیرهٔ نتیجه در DB</div>
+          <div class="flow-arrow">↓</div>
+          <div class="decision-row">
+            <div class="yes-branch">بدون تشریحی → وضعیت «نهایی»</div>
+            <div class="decision-mid">؟</div>
+            <div class="no-branch">دارای تشریحی → «در انتظار تصحیح»</div>
+          </div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><div class="flow-step-num">۸</div>ارسال صفحهٔ نتیجه به کاربر</div>
+          <div class="flow-arrow">↓ (چرخهٔ بعدی، جدا از این درخواست)</div>
+          <div class="flow-step"><div class="flow-step-num">۹</div>تصحیح تشریحی توسط استاد → به‌روزرسانی نمرهٔ کل</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><div class="flow-step-num">۱۰</div>ثبت احتمالی اعتراض → رسیدگی استاد → به‌روزرسانی نهایی نمره</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><div class="flow-step-num">■</div>پایان پردازش</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  مستند دیاگرام‌های UML — سامانه آزمون آنلاین | بازبینی و همگام‌سازی‌شده با کد منبع نسخهٔ ۲.۰.۰ |
+  <span>درس مهندسی نرم‌افزار ۱۴۰۵</span>
+</footer>
+
+</body>
+</html>
